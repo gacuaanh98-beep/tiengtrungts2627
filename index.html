@@ -244,11 +244,10 @@ const LOCAL = (() => {
   /* ---------- đề thi ---------- */
   function exams() {
     const ex = D.EXAMS.map(e => Object.assign({}, e));
-    C.exams.forEach(e => ex.push({ id: e.id, title: e.title, version: e.version, kind: 'custom', qids: e.qids.filter(pub), desc: e.desc }));
-    return ex.filter(e => e.qids.length).map(e => Object.assign(e, { n: e.qids.length, duration_min: e.qids.length + 10, has_audio: !!e.has_audio }));
+    C.exams.forEach(e => ex.push({ id: e.id, title: e.title, version: e.version, kind: 'custom', qids: e.qids.filter(pub), desc: e.desc, audio_url: e.audio_url || '' }));
+    return ex.filter(e => e.qids.length).map(e => Object.assign(e, { n: e.qids.length, duration_min: e.qids.length + 10, has_audio: !!e.has_audio, audio_url: e.audio_url || D.AUDIO_URL }));
   }
-  const examPublic = e => ({ id: e.id, title: e.title, version: e.version, kind: e.kind, n: e.n, duration_min: e.duration_min, desc: e.desc, has_audio: e.has_audio });
-
+  const examPublic = e => ({ id: e.id, title: e.title, version: e.version, kind: e.kind, n: e.n, duration_min: e.duration_min, desc: e.desc, has_audio: e.has_audio, audio_url: e.audio_url });
   /* ---------- chấm điểm ---------- */
   function grade(questions, answers, privmap) {
     const items = questions.map(q => {
@@ -272,7 +271,7 @@ const LOCAL = (() => {
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
   const saveA = a => ls.set('hsg.sv.a.' + a.id, a);
   const view = a => ({ id: a.id, token: a.token, exam_id: a.exam_id, exam_title: a.exam_title, exam_version: a.exam_version, student: a.student, started_at: a.started_at, deadline_at: a.deadline_at, duration_min: a.duration_min,
-    status: a.status, server_now: now(), questions: a.questions, passages: a.passages, answers: a.answers || {}, flags: a.flags || [], has_audio: a.has_audio, audio_url: D.AUDIO_URL });
+  status: a.status, server_now: now(), questions: a.questions, passages: a.passages, answers: a.answers || {}, flags: a.flags || [], has_audio: a.has_audio, audio_url: a.audio_url || D.AUDIO_URL });
   const auth = (id, token) => { const a = ls.get ? ls.get('hsg.sv.a.' + id) : null; return a && token && a.token === token ? a : null; };
   const J = (o, status) => Object.assign({ ok: true }, o, status ? { _status: status } : {});
   const E = (msg, status, extra) => Object.assign({ ok: false, error: msg, _status: status || 400 }, extra || {});
@@ -335,7 +334,7 @@ const LOCAL = (() => {
       const qs = e.qids.map((id, i) => Object.assign({}, pub(id), { idx: i + 1 })), t0 = now(), id = rid(), token = rid() + rid();
       const priv = {}; e.qids.forEach(qid => { const x = getQ(qid); if (x) priv[qid] = x.prv; });
       const a = { id, token, exam_id: e.id, exam_title: e.title, exam_version: e.version, student: { name, class: cls, code }, started_at: t0, deadline_at: t0 + e.duration_min * 60, duration_min: e.duration_min,
-        status: 'in_progress', questions: qs, passages: passagesFor(e.qids), priv, answers: {}, flags: [], has_audio: e.has_audio };
+        status: 'in_progress', questions: qs, passages: passagesFor(e.qids), priv, answers: {}, flags: [], has_audio: e.has_audio, audio_url: e.audio_url || D.AUDIO_URL };
       if (!saveA(a)) return E('Bộ nhớ trình duyệt đầy hoặc bị chặn; không thể bắt đầu bài.');
       return J({ attempt: view(a) });
     }
