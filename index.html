@@ -98,6 +98,8 @@ details.pack{margin:10px 0}details.pack>summary{cursor:pointer;padding:4px 0;fon
 
 .login{max-width:420px;margin:24px auto}.login label{display:block;margin:12px 0 4px;font-weight:600}.login input{width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #c9ccd6;border-radius:8px}.login .btn{width:100%;margin-top:8px}.lerr{color:#b3202a;min-height:1.4em;margin:8px 0 0}body.noauth .who{display:none}#logout{margin-left:8px;white-space:nowrap}
 
+.ver{text-align:center;color:#8a8fa3;font-size:.75rem;padding:16px 8px 24px}
+
 </style>
 </head>
 <body>
@@ -113,6 +115,7 @@ details.pack{margin:10px 0}details.pack>summary{cursor:pointer;padding:4px 0;fon
 </header>
 <div id="netbar" class="netbar" hidden role="status"></div>
 <main id="main" tabindex="-1"></main>
+<footer class="ver">Phiên bản web: 07/12 22:00 · có nút Đăng xuất · âm thanh nghede06.mp3</footer>
 <div id="toasts" aria-live="assertive" class="toasts"></div>
 <div id="modal-root"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -317,7 +320,7 @@ const LOCAL = (() => {
       // Code.gs bản cũ chưa hỗ trợ kiểm tra: gửi lại một lần ở chế độ no-cors (Code.gs tự chống trùng bằng mã bài). Lỗi mạng thật sẽ ném ngoại lệ.
       await fetch(CFG.SCRIPT_URL, { method: 'POST', body: fd, mode: 'no-cors', signal: ctl.signal });
       return { ok: true, unconfirmed: true };
-    } catch (e) { return { ok: false, error: 'Không kết nối được tới nơi nhận (' + (e.name === 'AbortError' ? 'quá thời gian' : 'mất mạng hoặc địa chỉ sai') + ')', network: true }; }
+    } catch (e) { return { ok: false, error: 'Không kết nối được tới nơi nhận (' + (e.name === 'AbortError' ? 'quá thời gian' : 'mất mạng hoặc địa chỉ sai') + '; chi tiết: ' + String(e && (e.name + ' ' + e.message)).slice(0, 80) + ')', network: true }; }
     finally { clearTimeout(to); }
   }
 
